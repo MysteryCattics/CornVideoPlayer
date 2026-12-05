@@ -1,0 +1,8 @@
+/target/
+/dist/
+/tests/
+*.crn
+*.mp4
+*.zip
+playlist.json
+playlists_data.json

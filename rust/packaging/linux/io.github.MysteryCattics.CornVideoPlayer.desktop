@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Corn Video Player (Rust)
+Exec=corn-player %F
+Icon=io.github.MysteryCattics.CornVideoPlayer
+Terminal=false
+Categories=AudioVideo;Video;Player;
+StartupNotify=true
+StartupWMClass=corn-player
