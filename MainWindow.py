@@ -18,10 +18,10 @@ BASE_DIR = Path(__file__).resolve().parent  # добавь это после и�
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("CORN SECURE VIDEO PLAYER")
-        self.setGeometry(100, 100, 900, 600)
-        self.setMinimumSize(700, 600)
-        self.setWindowIcon(QIcon(str(BASE_DIR / "Logo.ico")))
+        self.setWindowTitle("AevPlayer")
+        self.setGeometry(100, 100, 960, 600)
+        self.setMinimumSize(700, 400)
+        self.setWindowIcon(QIcon(str(BASE_DIR / "Logo2.png")))
         
         self.central_widget = QWidget()
         self.setCentralWidget(self.central_widget)

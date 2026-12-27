@@ -1,3 +1,4 @@
+from pathlib import Path
 import os
 import tempfile
 import json
@@ -8,7 +9,7 @@ from PyQt6.QtWidgets import (
 from PyQt6.QtCore import Qt, QTimer, QUrl, pyqtSignal
 from PyQt6.QtMultimedia import QMediaPlayer, QAudioOutput
 from PyQt6.QtMultimediaWidgets import QVideoWidget
-from PyQt6.QtGui import QPixmap
+from PyQt6.QtGui import QIcon
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
@@ -102,14 +103,14 @@ class PlaylistPlayer(QWidget):
         top_panel = QHBoxLayout()
         top_panel.setContentsMargins(10, 5, 10, 5)
         
-        self.home_btn = QPushButton("🏠")
+        self.home_btn = QPushButton("‹")
         self.home_btn.setFixedSize(35, 30)
         self.home_btn.setToolTip("Вернуться на главную")
         self.home_btn.setProperty("class", "filled-accent-button")
         self.home_btn.clicked.connect(self.back_to_main_page)
         top_panel.addWidget(self.home_btn)
         
-        self.title_label = QLabel(f"🎬 {self.title}")
+        self.title_label = QLabel(self.title)
         self.title_label.setObjectName("playerTitleLabel")
         self.title_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         top_panel.addWidget(self.title_label, 1)
@@ -126,23 +127,8 @@ class PlaylistPlayer(QWidget):
         black_screen_layout = QVBoxLayout(self.black_screen_widget)
         black_screen_layout.setContentsMargins(0,0,0,0)
         
-        try:
-            self.logo_label = QLabel()
-            pixmap = QPixmap("Logo.png")
-            if not pixmap.isNull():
-                scaled_pixmap = pixmap.scaled(
-                    300, 200, 
-                    Qt.AspectRatioMode.KeepAspectRatio,
-                    Qt.TransformationMode.SmoothTransformation
-                )
-                self.logo_label.setPixmap(scaled_pixmap)
-            else:
-                self.logo_label.setText("LOGO")
-                self.logo_label.setStyleSheet("color: white; font-size: 36px; font-weight: bold;")
-        except:
-            self.logo_label = QLabel("CORN PLAYER")
-            self.logo_label.setStyleSheet("color: white; font-size: 36px; font-weight: bold;")
-        
+        self.logo_label = QLabel()
+        self.logo_label.setPixmap(QIcon(str(Path(__file__).resolve().with_name("Logo.svg"))).pixmap(116, 104))
         self.logo_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         black_screen_layout.addWidget(self.logo_label)
         
@@ -192,7 +178,7 @@ class PlaylistPlayer(QWidget):
         
         self.play_btn = QPushButton("▶")
         self.play_btn.setFixedSize(50, 40)
-        self.play_btn.setProperty("class", "filled-accent-button")
+        self.play_btn.setObjectName("primary")
         self.play_btn.clicked.connect(self.toggle_play)
         
         self.fw_btn = QPushButton("⏩")
@@ -202,6 +188,12 @@ class PlaylistPlayer(QWidget):
         self.next_btn = QPushButton("⏭")
         self.next_btn.setFixedSize(45, 35)
         self.next_btn.clicked.connect(self.next_video)
+
+        for button, name in [(self.prev_btn, "Предыдущий файл"), (self.bw_btn, "Назад на 10 секунд"),
+                             (self.play_btn, "Воспроизвести"), (self.fw_btn, "Вперёд на 10 секунд"),
+                             (self.next_btn, "Следующий файл"), (self.home_btn, "Вернуться в библиотеку")]:
+            button.setToolTip(name)
+            button.setAccessibleName(name)
 
         buttons_layout.addStretch(1)
         for b in [self.prev_btn, self.bw_btn, self.play_btn, self.fw_btn, self.next_btn]:
@@ -244,9 +236,9 @@ class PlaylistPlayer(QWidget):
         right_widget.setMaximumWidth(300)
         right_widget.setMinimumWidth(200)
         right_layout = QVBoxLayout(right_widget)
-        right_layout.setContentsMargins(5, 5, 5, 5)
+        right_layout.setContentsMargins(12, 12, 12, 10)
         
-        list_header = QLabel("📁 Список файлов")
+        list_header = QLabel("Очередь")
         list_header.setObjectName("playerListHeader")
         right_layout.addWidget(list_header)
         
@@ -366,7 +358,12 @@ class PlaylistPlayer(QWidget):
             self.load_video(index)
     
     def on_playback_state_changed(self, state):
-        if state == QMediaPlayer.PlaybackState.PlayingState:
+        playing = state == QMediaPlayer.PlaybackState.PlayingState
+        self.play_btn.setText("Ⅱ" if playing else "▶")
+        action = "Пауза" if playing else "Воспроизвести"
+        self.play_btn.setToolTip(action)
+        self.play_btn.setAccessibleName(action)
+        if playing:
             self.video_stack.setCurrentWidget(self.video_widget)
         else:
             self.video_stack.setCurrentWidget(self.black_screen_widget)

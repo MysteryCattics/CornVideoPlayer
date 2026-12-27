@@ -8,8 +8,9 @@ from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel,
     QFileDialog, QInputDialog, QListWidget, QListWidgetItem,
     QMessageBox, QFrame, QGridLayout, QDialog, QLineEdit,
-    QTableWidget, QTableWidgetItem, QCheckBox, QHeaderView
+    QTableWidget, QTableWidgetItem, QCheckBox, QHeaderView, QMenu, QToolButton
 )
+from PyQt6.QtGui import QIcon
 from PyQt6.QtCore import Qt, pyqtSignal
 
 # Директории пользователя
@@ -42,9 +43,9 @@ class CreatePlaylistDialog(QDialog):
         path_layout = QHBoxLayout()
         self.path_edit = QLineEdit()
         self.path_edit.setPlaceholderText("Впишите полный путь к файлу...")
-        self.btn_add_path = QPushButton("➕ Добавить путь")
+        self.btn_add_path = QPushButton("Добавить путь")
         self.btn_add_path.clicked.connect(self.add_path_from_edit)
-        self.btn_browse = QPushButton("📁 Обзор...")
+        self.btn_browse = QPushButton("Обзор...")
         self.btn_browse.clicked.connect(self.browse_files)
 
         path_layout.addWidget(self.path_edit, 1)
@@ -61,7 +62,7 @@ class CreatePlaylistDialog(QDialog):
         layout.addWidget(self.table)
 
         # Кнопка удаления элемента
-        btn_remove = QPushButton("🗑 Удалить выбранный файл")
+        btn_remove = QPushButton("Удалить выбранный файл")
         btn_remove.clicked.connect(self.remove_selected)
         layout.addWidget(btn_remove)
 
@@ -69,7 +70,7 @@ class CreatePlaylistDialog(QDialog):
         export_group = QHBoxLayout()
         self.chk_include_passwords = QCheckBox("Сохранять пароли в ZIP при экспорте")
         self.chk_include_passwords.setChecked(True)
-        self.btn_export_zip = QPushButton("📦 Экспортировать в ZIP")
+        self.btn_export_zip = QPushButton("Экспортировать в ZIP")
         self.btn_export_zip.clicked.connect(self.export_to_zip)
 
         export_group.addWidget(self.chk_include_passwords)
@@ -79,7 +80,7 @@ class CreatePlaylistDialog(QDialog):
 
         # Кнопки сохранения/отмены
         bottom_buttons = QHBoxLayout()
-        self.btn_save = QPushButton("💾 Сохранить в память")
+        self.btn_save = QPushButton("Сохранить в память")
         self.btn_save.setProperty("class", "filled-accent-button")
         self.btn_save.clicked.connect(self.save_playlist)
         self.btn_cancel = QPushButton("Отмена")
@@ -240,107 +241,94 @@ class MainPage(QWidget):
                 self.play_folder_selected.emit(files)
 
     def init_ui(self):
-        layout = QVBoxLayout()
-        layout.setSpacing(10)
-        layout.setContentsMargins(15, 15, 15, 15)
+        assets = Path(__file__).resolve().parent
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(28, 16, 28, 14)
+        layout.setSpacing(12)
 
-        title = QLabel("🌽 CORN SECURE PLAYER")
-        title.setObjectName("mainTitleLabel")
-        title.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(title)
+        header = QHBoxLayout()
+        mark = QLabel()
+        mark.setPixmap(QIcon(str(assets / "Logo2.png")).pixmap(36, 36))
+        header.addWidget(mark)
+        brand = QLabel("AevPlayer")
+        brand.setObjectName("brand")
+        header.addWidget(brand)
+        header.addStretch()
+        settings = QToolButton()
+        settings.setText("Настройки")
+        settings.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        menu = QMenu(settings)
+        menu.addAction("Цветовая тема…", self.change_theme)
+        menu.addAction("О программе", self.show_about)
+        menu.addSeparator()
+        menu.addAction("Сбросить все данные…", self.wipe_all_data)
+        settings.setMenu(menu)
+        header.addWidget(settings)
+        layout.addLayout(header)
 
-        subtitle = QLabel("Защищенный видеоплеер с шифрованием")
-        subtitle.setObjectName("subtitleLabel")
-        subtitle.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(subtitle)
+        banner = QFrame()
+        banner.setObjectName("banner")
+        row = QHBoxLayout(banner)
+        row.setContentsMargins(26, 18, 32, 18)
+        content = QVBoxLayout()
+        content.setSpacing(9)
+        title = QLabel("Открыть видео")
+        title.setObjectName("heroTitle")
+        content.addWidget(title)
+        hint = QLabel("Перетащите видеофайл в окно плеера")
+        hint.setObjectName("hint")
+        content.addWidget(hint)
+        actions = QHBoxLayout()
+        for label, callback in [("Выбрать файл…", self.open_file), ("Открыть папку…", self.open_folder)]:
+            button = QPushButton(label)
+            if callback == self.open_file:
+                button.setObjectName("primary")
+                button.setShortcut("Ctrl+O")
+                button.setToolTip("Выбрать видеофайл (Ctrl+O)")
+            button.clicked.connect(callback)
+            actions.addWidget(button)
+        actions.addStretch()
+        content.addLayout(actions)
+        row.addLayout(content, 1)
+        emblem = QLabel()
+        emblem.setPixmap(QIcon(str(assets / "Logo.svg")).pixmap(108, 96))
+        row.addWidget(emblem)
+        layout.addWidget(banner)
 
-        btn_layout = QGridLayout()
-        btn_layout.setSpacing(10)
-
-        self.btn_open_file = QPushButton("📁 Выбрать видеофайл")
-        self.btn_open_file.setProperty("class", "accent-button")
-        self.btn_open_file.clicked.connect(self.open_file)
-        self.btn_open_file.setFixedHeight(35)
-        btn_layout.addWidget(self.btn_open_file, 0, 0)
-
-        self.btn_open_folder = QPushButton("📂 Воспроизвести папку")
-        self.btn_open_folder.setProperty("class", "accent-button")
-        self.btn_open_folder.clicked.connect(self.open_folder)
-        self.btn_open_folder.setFixedHeight(35)
-        btn_layout.addWidget(self.btn_open_folder, 0, 1)
-
-        self.btn_create_playlist = QPushButton("🎵 Создать новый плейлист")
-        self.btn_create_playlist.setProperty("class", "accent-button")
-        self.btn_create_playlist.clicked.connect(self.create_playlist)
-        self.btn_create_playlist.setFixedHeight(35)
-        btn_layout.addWidget(self.btn_create_playlist, 1, 0)
-
-        self.btn_import_playlist = QPushButton("📋 Импортировать плейлист")
-        self.btn_import_playlist.setProperty("class", "accent-button")
-        self.btn_import_playlist.clicked.connect(self.import_playlist)
-        self.btn_import_playlist.setFixedHeight(35)
-        btn_layout.addWidget(self.btn_import_playlist, 1, 1)
-
-        self.btn_change_theme = QPushButton("🎨 Сменить тему")
-        self.btn_change_theme.setProperty("class", "accent-button")
-        self.btn_change_theme.clicked.connect(self.change_theme)
-        self.btn_change_theme.setFixedHeight(35)
-        btn_layout.addWidget(self.btn_change_theme, 2, 0)
-
-        self.btn_about = QPushButton("ℹ️ О программе")
-        self.btn_about.setProperty("class", "accent-button")
-        self.btn_about.clicked.connect(self.show_about)
-        self.btn_about.setFixedHeight(35)
-        btn_layout.addWidget(self.btn_about, 2, 1)
-
-        # Кнопка полной очистки данных
-        self.btn_wipe_data = QPushButton("💥 Сброс всех данных")
-        self.btn_wipe_data.setProperty("class", "accent-button")
-        self.btn_wipe_data.clicked.connect(self.wipe_all_data)
-        self.btn_wipe_data.setFixedHeight(35)
-        btn_layout.addWidget(self.btn_wipe_data, 3, 0, 1, 2)
-
-        layout.addLayout(btn_layout)
-
-        separator = QFrame()
-        separator.setFrameShape(QFrame.Shape.HLine)
-        separator.setStyleSheet("background-color: #333; margin: 15px 0; height: 1px;")
-        layout.addWidget(separator)
-
-        playlist_label = QLabel("🎵 Ваши плейлисты (во внутренней памяти):")
-        playlist_label.setObjectName("playlistLabel")
-        layout.addWidget(playlist_label)
-
+        tools = QHBoxLayout()
+        heading = QLabel("Плейлисты")
+        heading.setObjectName("sectionTitle")
+        tools.addWidget(heading)
+        tools.addStretch()
+        for label, callback in [("Импортировать…", self.import_playlist), ("Создать…", self.create_playlist)]:
+            button = QPushButton(label)
+            button.clicked.connect(callback)
+            tools.addWidget(button)
+        layout.addLayout(tools)
         self.playlist_list = QListWidget()
-        self.playlist_list.setObjectName("playlistList")
-        self.playlist_list.itemDoubleClicked.connect(self.open_playlist)
-        self.playlist_list.setMaximumHeight(180)
+        self.playlist_list.setAccessibleName("Плейлисты")
+        self.playlist_list.itemActivated.connect(self.open_playlist)
         layout.addWidget(self.playlist_list, 1)
+        self.empty_library = QLabel("Плейлистов пока нет")
+        self.empty_library.setObjectName("emptyLibrary")
+        self.empty_library.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self.empty_library, 1)
 
-        playlist_btn_layout = QHBoxLayout()
-        playlist_btn_layout.setSpacing(8)
-
-        self.btn_delete_playlist = QPushButton("🗑️ Удалить плейлист")
-        self.btn_delete_playlist.clicked.connect(self.delete_playlist)
-        self.btn_delete_playlist.setFixedHeight(30)
-        self.btn_delete_playlist.setProperty("class", "accent-button")
-        playlist_btn_layout.addWidget(self.btn_delete_playlist)
-
-        self.btn_export_playlist = QPushButton("📤 Экспортировать в JSON")
+        foot = QHBoxLayout()
+        self.status_label = QLabel()
+        foot.addWidget(self.status_label, 1)
+        self.btn_export_playlist = QPushButton("Экспорт в JSON…")
         self.btn_export_playlist.clicked.connect(self.export_playlist)
-        self.btn_export_playlist.setFixedHeight(30)
-        self.btn_export_playlist.setProperty("class", "accent-button")
-        playlist_btn_layout.addWidget(self.btn_export_playlist)
+        foot.addWidget(self.btn_export_playlist)
+        self.btn_delete_playlist = QPushButton("Удалить…")
+        self.btn_delete_playlist.clicked.connect(self.delete_playlist)
+        foot.addWidget(self.btn_delete_playlist)
+        self.playlist_list.currentRowChanged.connect(self.update_playlist_actions)
+        layout.addLayout(foot)
 
-        layout.addLayout(playlist_btn_layout)
-
-        self.status_label = QLabel("Готов к работе")
-        self.status_label.setObjectName("statusLabel")
-        self.status_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(self.status_label)
-
-        layout.addStretch(1)
-        self.setLayout(layout)
+    def update_playlist_actions(self, row):
+        self.btn_export_playlist.setEnabled(row >= 0)
+        self.btn_delete_playlist.setEnabled(row >= 0)
 
     # --- Внутренняя память для плейлистов ---
     def read_internal_db(self):
@@ -363,6 +351,9 @@ class MainPage(QWidget):
         db = self.read_internal_db()
         for name in sorted(db.keys()):
             self.playlist_list.addItem(QListWidgetItem(name))
+        self.empty_library.setVisible(not db)
+        self.playlist_list.setVisible(bool(db))
+        self.update_playlist_actions(self.playlist_list.currentRow())
 
     def create_playlist(self):
         dlg = CreatePlaylistDialog(self)
@@ -507,7 +498,7 @@ class MainPage(QWidget):
 
     def show_about(self):
         about_text = """
-        <h2>CORN SECURE PLAYER</h2>
+        <h2>AevPlayer</h2>
         <p>Защищенный видеоплеер с шифрованием</p>
         <p>Версия: 1.1.0</p>
         """

@@ -17,7 +17,8 @@ class ThemeManager:
     """Менеджер цветовых тем"""
     
     THEME_COLORS = {
-        "orange": ("🌕 Оранжевая", "#ff9800", "Оранжевая тема (по умолчанию)"),
+        "aev": ("AEV", "#b8c6ff", "Фирменная тема"),
+        "orange": ("🌕 Оранжевая", "#ff9800", "Оранжевая тема"),
         "red": ("🔴 Красная", "#f44336", "Энергичная красная тема"),
         "green": ("🟢 Зелёная", "#4CAF50", "Спокойная зелёная тема"),
         "blue": ("🔵 Синяя", "#2196F3", "Холодная синяя тема"),
@@ -33,13 +34,13 @@ class ThemeManager:
             if _THEME_FILE.exists():
                 with open(_THEME_FILE, "r", encoding='utf-8') as f:
                     settings = json.load(f)
-                    theme = settings.get("theme", "orange")
+                    theme = settings.get("theme", "aev")
                     if theme not in ThemeManager.THEME_COLORS:
-                        return "orange"
+                        return "aev"
                     return theme
         except:
             pass
-        return "orange"
+        return "aev"
 
     @staticmethod
     def save_theme(theme_name):
@@ -49,10 +50,10 @@ class ThemeManager:
             json.dump(settings, f, indent=2)
     
     @staticmethod
-    def apply_theme(app, theme_name="orange"):
+    def apply_theme(app, theme_name="aev"):
         """Применить цветовую тему"""
         if theme_name not in ThemeManager.THEME_COLORS:
-            theme_name = "orange"
+            theme_name = "aev"
         
         color = ThemeManager.THEME_COLORS[theme_name][1]
         
@@ -73,290 +74,36 @@ class ThemeManager:
         
         # Стили для всех элементов
         style = f"""
-            QMainWindow, QDialog, QWidget {{
-                background-color: #121212;
-                color: #f0f0f0;
-                border: none;
-                font-size: 13px;
-            }}
-            
-            QPushButton {{
-                background-color: #2a2a2a;
-                color: #f0f0f0;
-                border: 1px solid #444444;
-                border-radius: 6px;
-                padding: 6px 12px;
-                font-weight: bold;
-                min-height: 28px;
-                font-size: 13px;
-            }}
-            
-            QPushButton:hover {{
-                background-color: #353535;
-                border-color: #555555;
-            }}
-            
-            QPushButton:pressed {{
-                background-color: #1e1e1e;
-                border-color: #333333;
-            }}
-            
-            .accent-button {{
-                background-color: #2a2a2a;
-                color: {color};
-                border: 1px solid #444444;
-                border-radius: 6px;
-            }}
-            
-            .accent-button:hover {{
-                background-color: #353535;
-                border-color: #555555;
-                color: {ThemeManager._lighten_color(color)};
-            }}
-            
-            .accent-button:pressed {{
-                background-color: #1e1e1e;
-                border-color: #333333;
-            }}
-
-            .filled-accent-button {{
-                background-color: {color};
-                color: #000000;
-                border: 1px solid #444444;
-                border-radius: 5px;
-                font-weight: bold;
-            }}
-
-            .filled-accent-button:hover {{
-                background-color: {ThemeManager._lighten_color(color)};
-                border-color: #555555;
-                color: #000000;
-            }}
-
-            .filled-accent-button:pressed {{
-                background-color: {ThemeManager._darken_color(color)};
-                border-color: #333333;
-                color: #000000;
-            }}
-            
-            QLabel {{
-                color: #f0f0f0;
-                background-color: transparent;
-                font-size: 13px;
-            }}
-            
-            .accent-label {{
-                color: {color};
-                font-weight: bold;
-            }}
-
-            #mainTitleLabel {{
-                font-size: 24px;
-                font-weight: bold;
-                color: {color};
-                margin-bottom: 10px;
-                padding: 10px;
-                background-color: #1e1e1e;
-                border-radius: 8px;
-                border: 1px solid #333;
-            }}
-
-            #subtitleLabel {{
-                font-size: 14px;
-                color: #bbbbbb;
-                margin-bottom: 15px;
-            }}
-
-            #playlistLabel {{
-                font-size: 16px;
-                font-weight: bold;
-                color: {color};
-                margin-bottom: 8px;
-                padding: 8px;
-                background-color: #1e1e1e;
-                border-radius: 6px;
-                border: 1px solid #333;
-            }}
-
-            #statusLabel {{
-                color: #888888;
-                font-size: 11px;
-                margin-top: 10px;
-                padding: 4px;
-                background-color: #1e1e1e;
-                border-radius: 4px;
-                border: 1px solid #333;
-            }}
-
-            #playerTitleLabel {{
-                color: {color};
-                font-weight: bold;
-                font-size: 14px;
-                padding: 5px;
-            }}
-
-            #playerListHeader {{
-                color: {color};
-                font-weight: bold;
-                font-size: 14px;
-                padding: 5px;
-                border-bottom: 1px solid #444;
-                margin-bottom: 5px;
-            }}
-            
-            QListWidget {{
-                background-color: #1e1e1e;
-                color: #f0f0f0;
-                border: 1px solid #444;
-                border-radius: 6px;
-                padding: 2px;
-                outline: none;
-                font-size: 13px;
-            }}
-            
-            QListWidget::item {{
-                padding: 8px;
-                border-bottom: 1px solid #2a2a2a;
-                background-color: transparent;
-                font-size: 13px;
-                border-radius: 4px;
-                margin: 1px;
-            }}
-            
-            QListWidget::item:selected {{
-                background-color: {color};
-                color: #000000;
-                border-radius: 6px;
-                font-weight: bold;
-            }}
-            
-            QListWidget::item:hover {{
-                background-color: #2a2a2a;
-                border-radius: 6px;
-            }}
-            
-            QLineEdit {{
-                background-color: #1e1e1e;
-                color: #f0f0f0;
-                border: 2px solid #555;
-                border-radius: 8px;
-                padding: 8px 12px;
-                font-size: 13px;
-                selection-background-color: {color};
-                selection-color: #000000;
-            }}
-            
-            QLineEdit:focus {{
-                border: 2px solid {color};
-                background-color: #252525;
-            }}
-            
-            QSlider::groove:horizontal {{
-                height: 6px;
-                background: #333;
-                border-radius: 3px;
-                margin: 0px;
-            }}
-            
-            QSlider::sub-page:horizontal {{
-                background: {color};
-                border-radius: 3px;
-            }}
-            
-            QSlider::add-page:horizontal {{
-                background: #444;
-                border-radius: 3px;
-            }}
-            
-            QSlider::handle:horizontal {{
-                background: #ffffff;
-                width: 18px;
-                height: 18px;
-                margin: -6px 0;
-                border-radius: 9px;
-                border: 2px solid {color};
-            }}
-            
-            QSlider::handle:horizontal:hover {{
-                background: {ThemeManager._lighten_color(color)};
-                width: 20px;
-                height: 20px;
-                margin: -7px 0;
-                border-radius: 10px;
-                border: 2px solid {color};
-            }}
-            
-            QSlider::handle:horizontal:pressed {{
-                background: {ThemeManager._darken_color(color)};
-                border: 2px solid {ThemeManager._darken_color(color)};
-            }}
-
-            QSlider::groove:vertical {{
-                width: 6px;
-                background: #333;
-                border-radius: 3px;
-                margin: 0px;
-            }}
-            
-            QSlider::sub-page:vertical {{
-                background: {color};
-                border-radius: 3px;
-            }}
-            
-            QSlider::add-page:vertical {{
-                background: #444;
-                border-radius: 3px;
-            }}
-            
-            QSlider::handle:vertical {{
-                background: #ffffff;
-                width: 18px;
-                height: 18px;
-                margin: 0 -6px;
-                border-radius: 9px;
-                border: 2px solid {color};
-            }}
-            
-            QSlider::handle:vertical:hover {{
-                background: {ThemeManager._lighten_color(color)};
-                width: 20px;
-                height: 20px;
-                margin: 0 -7px;
-                border-radius: 10px;
-                border: 2px solid {color};
-            }}
-            
-            QSlider::handle:vertical:pressed {{
-                background: {ThemeManager._darken_color(color)};
-                border: 2px solid {ThemeManager._darken_color(color)};
-            }}
-            
-            QVideoWidget {{
-                background-color: #000000;
-            }}
-            
-            QMessageBox {{
-                background-color: #1e1e1e;
-            }}
-            
-            QMessageBox QLabel {{
-                color: #f0f0f0;
-            }}
-            
-            QMessageBox QPushButton {{
-                min-width: 80px;
-            }}
-            
-            QToolTip {{
-                background-color: #252525;
-                color: #f0f0f0;
-                border: 1px solid {color};
-                border-radius: 4px;
-                padding: 6px;
-                font-size: 12px;
-            }}
+            QWidget {{background: #121318; color: #f2f2f6; font-size: 14px;}}
+            QLabel {{background: transparent;}}
+            QFrame#banner {{background: qlineargradient(x1:0,y1:1,x2:1,y2:0,
+                stop:0 #232b4f, stop:0.45 #191922, stop:0.76 #211519, stop:1 #40191e);
+                border: 1px solid #39343f; border-radius: 14px;}}
+            QLabel#brand, QLabel#sectionTitle {{font-size: 20px; font-weight: 600;}}
+            QLabel#heroTitle {{font-size: 30px; font-weight: 700;}}
+            QLabel#hint, QLabel#emptyLibrary {{color: #c4c3cc;}}
+            QLabel#emptyLibrary, QListWidget, QTableWidget, QLineEdit {{
+                background: #191a20; border: 1px solid #35363e; border-radius: 7px;}}
+            QPushButton, QToolButton {{background: #25262d; color: #eeeef3; border: 1px solid #41424c;
+                border-radius: 6px; padding: 6px 12px;}}
+            QPushButton:hover, QToolButton:hover, QMenu::item:selected {{background: #363844;}}
+            QPushButton:pressed {{background: #444652;}}
+            QPushButton#primary {{background: #f1f1f5; color: #171820; font-weight: 600;}}
+            QPushButton#primary:hover {{background: #d7dcef;}}
+            QPushButton:disabled {{color: #91919d; background: #1b1c22; border-color: #303139;}}
+            QPushButton:focus, QToolButton:focus, QListWidget:focus, QLineEdit:focus, QSlider:focus {{
+                border: 1px solid {color};}}
+            QToolButton::menu-indicator {{image: none;}}
+            QListWidget {{padding: 4px;}}
+            QListWidget::item {{padding: 6px;}}
+            QListWidget::item:selected {{background: #363947; color: white;}}
+            QSlider::groove:horizontal {{height: 4px; background: #45464f;}}
+            QSlider::sub-page:horizontal {{background: {color};}}
+            QSlider::handle:horizontal {{width: 14px; margin: -5px 0; background: #eeeef2; border-radius: 7px;}}
+            QMenu {{background: #24252c; padding: 4px;}}
+            QMenu::item {{padding: 7px 16px;}}
+            QLabel#playerTitleLabel, QLabel#playerListHeader {{font-weight: 600;}}
         """
-        
         app.setStyleSheet(style)
     
     @staticmethod
@@ -377,7 +124,7 @@ class ThemeDialog(QDialog):
         super().__init__()
         self.current_theme = current_theme
         self.setWindowTitle("Выбор цветовой темы")
-        self.setFixedSize(700, 500)
+        self.setFixedSize(550, 450)
         self.setStyleSheet("""
             QDialog {
                 background-color: #1a1a1a;
