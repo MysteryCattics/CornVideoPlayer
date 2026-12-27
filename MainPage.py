@@ -6,12 +6,14 @@ import shutil
 from pathlib import Path
 from PyQt6.QtWidgets import (
     QWidget, QVBoxLayout, QHBoxLayout, QPushButton, QLabel,
-    QFileDialog, QInputDialog, QListWidget, QListWidgetItem,
+    QInputDialog, QListWidget, QListWidgetItem,
     QMessageBox, QFrame, QGridLayout, QDialog, QLineEdit,
     QTableWidget, QTableWidgetItem, QCheckBox, QHeaderView, QMenu, QToolButton
 )
 from PyQt6.QtGui import QIcon
 from PyQt6.QtCore import Qt, pyqtSignal
+
+from FilePicker import choose_path, choose_paths
 
 # Директории пользователя
 USER_DATA_DIR = Path.home() / ".cornvideoplayer"
@@ -98,8 +100,8 @@ class CreatePlaylistDialog(QDialog):
             self.path_edit.clear()
 
     def browse_files(self):
-        files, _ = QFileDialog.getOpenFileNames(
-            self, "Выберите видеофайлы", "", "Видео (*.crn *.mp4 *.avi *.mkv)"
+        files = choose_paths(
+            self, "Выберите видеофайлы", "many", "Видео (*.crn *.mp4 *.avi *.mkv)"
         )
         for f in files:
             self.add_entry_to_table(f)
@@ -134,8 +136,8 @@ class CreatePlaylistDialog(QDialog):
             QMessageBox.warning(self, "Внимание", "Добавьте хотя бы один файл!")
             return
 
-        zip_path, _ = QFileDialog.getSaveFileName(
-            self, "Сохранить ZIP архив", f"{playlist_name}.zip", "ZIP Archives (*.zip)"
+        zip_path = choose_path(
+            self, "Сохранить ZIP архив", "save", "ZIP Archives (*.zip)", f"{playlist_name}.zip"
         )
         if not zip_path:
             return
@@ -221,15 +223,15 @@ class MainPage(QWidget):
                 self.play_folder_selected.emit(files)
 
     def open_file(self):
-        file, _ = QFileDialog.getOpenFileName(
-            self, "Выберите видеофайл", "", "Видео (*.crn *.mp4 *.avi *.mkv)"
+        file = choose_path(
+            self, "Выберите видеофайл", "open", "Видео (*.crn *.mp4 *.avi *.mkv)"
         )
         if file:
             self.status_label.setText(f"Выбран файл: {os.path.basename(file)}")
             self.play_file_selected.emit(file)
 
     def open_folder(self):
-        folder = QFileDialog.getExistingDirectory(self, "Выберите папку с видео", "")
+        folder = choose_path(self, "Выберите папку с видео", "folder")
         if folder:
             files = []
             for f in sorted(os.listdir(folder)):
@@ -370,8 +372,8 @@ class MainPage(QWidget):
             self.status_label.setText(f"Сохранен плейлист: {p_data['name']}")
             
     def import_playlist(self):
-        zip_path, _ = QFileDialog.getOpenFileName(
-            self, "Выберите ZIP-архив плейлиста", "", "ZIP Архивы (*.zip)"
+        zip_path = choose_path(
+            self, "Выберите ZIP-архив плейлиста", "open", "ZIP Архивы (*.zip)"
         )
         if not zip_path:
             return
@@ -428,8 +430,8 @@ class MainPage(QWidget):
             db = self.read_internal_db()
             files = db.get(playlist_name, [])
 
-            file, _ = QFileDialog.getSaveFileName(
-                self, "Экспортировать плейлист", f"{playlist_name}.json", "JSON Files (*.json)"
+            file = choose_path(
+                self, "Экспортировать плейлист", "save", "JSON Files (*.json)", f"{playlist_name}.json"
             )
             if file:
                 try:
