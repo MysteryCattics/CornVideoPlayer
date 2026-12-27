@@ -84,16 +84,16 @@ class ThemeManager:
             QLabel#hint, QLabel#emptyLibrary {{color: #c4c3cc;}}
             QLabel#emptyLibrary, QListWidget, QTableWidget, QLineEdit {{
                 background: #191a20; border: 1px solid #35363e; border-radius: 7px;}}
-            QPushButton, QToolButton {{background: #25262d; color: #eeeef3; border: 1px solid #41424c;
+            QPushButton, QToolButton#aevSettings {{background: #25262d; color: #eeeef3; border: 1px solid #41424c;
                 border-radius: 6px; padding: 6px 12px;}}
-            QPushButton:hover, QToolButton:hover, QMenu::item:selected {{background: #363844;}}
+            QPushButton:hover, QToolButton#aevSettings:hover, QMenu::item:selected {{background: #363844;}}
             QPushButton:pressed {{background: #444652;}}
             QPushButton#primary {{background: #f1f1f5; color: #171820; font-weight: 600;}}
             QPushButton#primary:hover {{background: #d7dcef;}}
             QPushButton:disabled {{color: #91919d; background: #1b1c22; border-color: #303139;}}
-            QPushButton:focus, QToolButton:focus, QListWidget:focus, QLineEdit:focus, QSlider:focus {{
+            QPushButton:focus, QToolButton#aevSettings:focus, QListWidget:focus, QLineEdit:focus, QSlider:focus {{
                 border: 1px solid {color};}}
-            QToolButton::menu-indicator {{image: none;}}
+            QToolButton#aevSettings::menu-indicator {{image: none;}}
             QListWidget {{padding: 4px;}}
             QListWidget::item {{padding: 6px;}}
             QListWidget::item:selected {{background: #363947; color: white;}}

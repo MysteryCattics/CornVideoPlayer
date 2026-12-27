@@ -255,6 +255,7 @@ class MainPage(QWidget):
         header.addWidget(brand)
         header.addStretch()
         settings = QToolButton()
+        settings.setObjectName("aevSettings")
         settings.setText("Настройки")
         settings.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         menu = QMenu(settings)
